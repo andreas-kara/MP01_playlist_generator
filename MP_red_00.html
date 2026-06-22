@@ -1,37 +1,28 @@
+<!--
+  molitor MP01 Playlist Generator
+  Copyright (C) molitor produkte support
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <title>molitor MP01 v0.2</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:400,600&display=swap">
-
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
+      background: transparent;
+      font-family: 'WeissenhofGrotesk', 'Open Sans', Helvetica, Arial, sans-serif;
+      font-size: 13px;
+    }
+    body { padding: 0; }
+    .container {
       background: #c00;
       color: #fff;
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 13px;
-      height: 100%;
-    }
-    body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 30px 15px;
-    }
-    .container {
-      background: transparent;
-      box-shadow: none;
-      border-radius: 0;
-      padding: 0;
-      margin: 0;
+      border-radius: 10px;
+      padding: 20px 14px;
       width: 100%;
-      max-width: 460px;
-      min-height: auto;
-      display: flex;
-      flex-direction: column;
+      max-width: 520px;
     }
     #drop-area {
       background: rgba(255, 255, 255, 0.07);
@@ -48,19 +39,34 @@
     }
     #drop-area:hover { background: rgba(255, 255, 255, 0.12); }
     #drop-area.highlight { background: rgba(255, 255, 255, 0.18); }
+    .button-group {
+      display: flex;
+      gap: 4px;
+      justify-content: flex-start;
+      align-items: center;
+      margin: 0 0 14px 0;
+    }
     .mini-refresh {
       background: transparent;
       border: none;
       color: #fff;
       font-size: 26px;
       cursor: pointer;
-      margin: 0 0 14px 0;
-      display: block;
       padding: 0;
       opacity: 0.7;
-      align-self: flex-start;
     }
     .mini-refresh:hover { opacity: 1; }
+    .sort-media {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0;
+      opacity: 0.7;
+      visibility: hidden;
+    }
+    .sort-media:hover { opacity: 1; }
     .controls-row {
       display: flex;
       gap: 12px;
@@ -83,44 +89,12 @@
       opacity: 0.9;
       color: #fff;
     }
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 42px;
-      height: 22px;
-    }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute;
-      inset: 0;
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      transition: 0.2s;
-    }
-    .slider:before {
-      content: "";
-      position: absolute;
-      height: 16px;
-      width: 16px;
-      left: 3px;
-      top: 3px;
-      background: #fff;
-      border-radius: 50%;
-      transition: 0.2s;
-    }
-    .switch input:checked + .slider { background: #fff; }
-    .switch input:checked + .slider:before {
-      transform: translateX(18px);
-      background: #c00;
-    }
-    .switch input:disabled + .slider {
-      background: rgba(255, 255, 255, 0.12);
-      cursor: not-allowed;
-    }
-    .switch input:disabled + .slider:before {
-      background: rgba(255, 255, 255, 0.6);
-    }
+    .switch { position:relative; display:inline-block; width:42px; height:22px; }
+    .switch input { opacity:0; width:0; height:0; }
+    .slider { position:absolute; inset:0; cursor:pointer; background:rgba(255,255,255,.2); border-radius:999px; transition:.2s; }
+    .slider:before { content:""; position:absolute; height:16px; width:16px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+    .switch input:checked + .slider { background:#fff; }
+    .switch input:checked + .slider:before { transform:translateX(18px); background:#c00; }
     #menu-chooser, #buttons-chooser {
       width: 100%;
       margin: 6px 0 0 0;
@@ -239,88 +213,34 @@
       color: #fff;
     }
     .footer {
-      margin-top: 24px;
+      margin-top: 16px;
       font-size: 11px;
-      opacity: 0.8;
+      color: rgba(255,255,255,.5);
       text-align: center;
       width: 100%;
-      max-width: 460px;
-      background: transparent;
-      color: #fff;
-      padding: 0;
-      border-radius: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      font-family: inherit;
     }
-    .help-btn-footer {
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      border-radius: 999px;
-      width: 22px;
-      height: 22px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      color: #fff;
-      cursor: pointer;
-      margin-left: 6px;
-      box-shadow: none;
-      padding: 0;
+    .control-card select {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      background: rgba(255,255,255,.12); border: none; color: #fff;
+      font-size: 14px; appearance: none; font-family: inherit; cursor: pointer;
     }
-    .help-btn-footer::before {
-      content: "!";
-      font-weight: 700;
-      line-height: 1;
+    .control-card select option { background: #fff; color: #333; }
+    .control-card input[type=number] {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      background: rgba(255,255,255,.12); border: none; color: #fff;
+      font-size: 14px; font-family: inherit;
     }
-    .help-btn-footer:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-    .help-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      justify-content: center;
-      align-items: center;
-      z-index: 1300;
-    }
-    .help-modal-content {
-      background: #fff;
-      color: #000;
-      border-radius: 16px;
-      padding: 20px 20px 16px;
-      max-width: 340px;
-      width: 90vw;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
-      font-size: 13px;
-      position: relative;
-    }
-    .help-modal h2 {
-      margin: 0 0 10px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #c00;
-    }
-    .help-modal ul {
-      padding-left: 18px;
-      margin: 0;
-    }
-    .help-modal li { margin-bottom: 6px; }
-    .close-help-btn {
-      position: absolute;
-      top: 10px;
-      right: 14px;
-      background: none;
-      border: none;
-      color: #c00;
-      font-size: 1.8em;
-      cursor: pointer;
-      font-weight: bold;
-      line-height: 1;
-    }
+    #slideshow-controls { display: none; }
+    .progress-container{display:none;width:100%;margin:12px 0}
+    .progress-container.active{display:block}
+    .progress-bar{height:2px;background:rgba(255,255,255,.7);width:0%;transition:width .15s linear;border-radius:0;will-change:width}
+    .report{display:none;padding:8px 0;margin:12px 0;font-size:11px;line-height:1.4;color:rgba(255,255,255,.6)}
+    .report.active{display:block}
+    .notification{display:none;background:rgba(255,200,200,.15);border:1px solid rgba(255,100,100,.4);padding:12px;border-radius:8px;margin:15px 0;font-size:12px;line-height:1.5}
+    .notification.active{display:block}
+    .notification.success{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.8)}
+    .notification.error{background:rgba(255,100,100,.15);border-color:rgba(255,50,50,.5)}
     @media (max-width: 700px) {
       .controls-row { flex-direction: row; }
       .footer { font-size: 11px; }
@@ -332,7 +252,10 @@
     <div id="drop-area">Drop audio/image/video files here or click to select</div>
     <input type="file" id="file-input" multiple style="display:none" />
 
-    <button class="mini-refresh" id="refreshBtn" type="button">⟳</button>
+    <div class="button-group">
+      <button class="mini-refresh" id="refreshBtn" type="button">⟳</button>
+      <button class="sort-media" id="sortBtn" type="button" title="Sort media A-Z">⇅</button>
+    </div>
 
     <div class="controls-row" style="margin-bottom: 0;">
       <div class="control-card">
@@ -350,11 +273,56 @@
         </label>
       </div>
       <div class="control-card">
-        <label for="ledToggle">LED</label>
-        <label class="switch">
-          <input type="checkbox" id="ledToggle" disabled>
+        <label for="ledToggle">GP-OUT</label>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+          <label class="switch" style="flex-shrink:0">
+            <input type="checkbox" id="ledToggle">
+            <span class="slider"></span>
+          </label>
+          <select id="ledMode" style="display:none;flex:1;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.12);border:none;color:#fff;font-size:12px;appearance:none;font-family:inherit;cursor:pointer">
+            <option value="on">always on</option>
+            <option value="blink">blink</option>
+            <option value="fblink">fast blink</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-row" style="margin-top:0; margin-bottom:0;">
+      <div class="control-card">
+        <label for="pauseToggle">Pause sw.4</label>
+        <label class="switch" style="margin-top:4px">
+          <input type="checkbox" id="pauseToggle">
           <span class="slider"></span>
         </label>
+      </div>
+      <div class="control-card">
+        <label for="volumeInput">Volume (0–10)</label>
+        <input type="number" id="volumeInput" min="0" max="10" placeholder="—">
+      </div>
+      <div class="control-card"></div>
+    </div>
+
+    <div class="controls-row" id="slideshow-controls" style="margin-top:0">
+      <div class="control-card">
+        <label for="slidetime">Slide time (sec)</label>
+        <input type="number" id="slidetime" min="1" max="999" value="5">
+      </div>
+      <div class="control-card">
+        <label for="transition">Transition</label>
+        <select id="transition">
+          <option value="0">0 — None</option>
+          <option value="1">1 — Random</option>
+          <option value="2">2 — Squares</option>
+          <option value="3">3 — Fade from bottom</option>
+          <option value="4">4 — Slide from bottom</option>
+          <option value="5">5 — Central fade out</option>
+          <option value="6">6 — Squeeze</option>
+          <option value="7">7 — Pixel</option>
+          <option value="8">8 — Fade in/out</option>
+          <option value="9">9 — Ken Burns</option>
+          <option value="10">10 — Crossfade</option>
+        </select>
       </div>
     </div>
 
@@ -374,40 +342,24 @@
     <button id="previewBtn" class="main-btn" type="button">Preview Playlist</button>
     <pre id="playlistPreview"></pre>
 
+    <div id="report" class="report"></div>
+    <div id="notification" class="notification"></div>
+    <div class="progress-container" id="progressContainer">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
     <button id="export-btn" disabled>Create ZIP Package</button>
 
     <div class="footer">
-      molitor MP01 v0.2
-      <button id="helpBtn" class="help-btn-footer" type="button" aria-label="Help"></button>
+      molitor produkte — Molitor MP01 v0.2
     </div>
   </div>
 
-  <div id="helpModal" class="help-modal">
-    <div class="help-modal-content">
-      <button id="closeHelpBtn" class="close-help-btn" aria-label="Close help">&times;</button>
-      <h2>Help</h2>
-      <ul>
-        <li><strong>Upload Files:</strong> Drag and drop media files or click the drop area.</li>
-        <li><strong>Reed/Buttons/LED:</strong> Toggle special modes using the switches.</li>
-        <li><strong>Preview Playlist:</strong> Click "Preview Playlist" to review your playlist before exporting.</li>
-        <li><strong>Export:</strong> Click "Create ZIP Package" to download your files and playlist.</li>
-      </ul>
-    </div>
-  </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 
   <script>
-    const helpBtn = document.getElementById('helpBtn');
-    const helpModal = document.getElementById('helpModal');
-    const closeHelpBtn = document.getElementById('closeHelpBtn');
-    helpBtn.addEventListener('click', () => { helpModal.style.display = 'flex'; });
-    closeHelpBtn.addEventListener('click', () => { helpModal.style.display = 'none'; });
-    helpModal.addEventListener('click', (e) => {
-      if (e.target === helpModal) helpModal.style.display = 'none';
-    });
-
     const dropArea = document.getElementById('drop-area');
     const fileInput = document.getElementById('file-input');
     const fileList = document.getElementById('file-list');
@@ -425,6 +377,9 @@
     const previewBtn = document.getElementById('previewBtn');
     const playlistPreview = document.getElementById('playlistPreview');
     const refreshBtn = document.getElementById('refreshBtn');
+    const sortBtn = document.getElementById('sortBtn');
+    const pauseToggle = document.getElementById('pauseToggle');
+    const volumeInput = document.getElementById('volumeInput');
 
     let filesData = [];
     let menuMedia = null;
@@ -580,6 +535,8 @@
         fileList.appendChild(div);
       });
 
+      document.getElementById('slideshow-controls').style.display = allImages() ? 'flex' : 'none';
+      sortBtn.style.visibility = filesData.length > 0 ? 'visible' : 'hidden';
       updateExportBtn();
     }
 
@@ -638,11 +595,16 @@
       renderFileList();
     }
 
+
+    const ledMode = document.getElementById('ledMode');
+    ledToggle.addEventListener('change', function() {
+      ledMode.style.display = this.checked ? 'block' : 'none';
+      if (!this.checked) ledMode.value = 'on';
+    });
+
     buttonsToggle.addEventListener('change', function() {
       hideWarning();
-      ledToggle.disabled = !this.checked;
       if (!this.checked) {
-        ledToggle.checked = false;
         buttonsMedia = null;
         buttonsChooser.style.display = 'none';
       } else {
@@ -712,10 +674,18 @@
       return imageExtensions.some(ext => fileName.endsWith(ext));
     }
 
+    function allImages() {
+      return filesData.length > 0 && filesData.every(f => isImageFile(f));
+    }
+
     function generatePlaylist() {
       const reedOn = reedToggle.checked;
       const buttonsOn = buttonsToggle.checked;
       const ledOn = ledToggle.checked;
+      const ledModeVal = document.getElementById('ledMode').value;
+      const slideshowOn = allImages();
+      const slidetime = document.getElementById('slidetime').value || 5;
+      const transition = document.getElementById('transition').value;
       let playlistFiles = [];
       if (buttonsOn) {
         playlistFiles.push(buttonsMedia || blackImageFile);
@@ -729,27 +699,44 @@
       const bothReedAndButtons = reedOn && buttonsOn;
       const userFileCount = filesData.length;
 
-      if (!reedOn && !buttonsOn && !ledOn) {
+      const pushFile = (file) => {
+        lines.push(`File=${file.name}`);
+        if (slideshowOn && isImageFile(file)) {
+          lines.push(`Slidetime=${slidetime}`);
+          lines.push(`Transition=${transition}`);
+        }
+        if (volumeVal !== '') lines.push(`Volume=${volumeVal}`);
+        if (pauseOn) lines.push('Pause=4');
+      };
+
+      const swCmd = ledModeVal === 'blink' ? 'BLINK' : ledModeVal === 'fblink' ? 'FBLINK' : 'ON';
+      const pauseOn = pauseToggle.checked;
+      const volumeVal = volumeInput.value.trim();
+
+      if (!reedOn && !buttonsOn) {
         lines.push('sw_active=1');
         for (let i = 0; i < totalSections; i++) {
           lines.push(`[Content${i}]`);
-          lines.push(`File=${playlistFiles[i].name}`);
+          pushFile(playlistFiles[i]);
+          if (ledOn) lines.push(`switch_all=${swCmd}`);
           if (i < totalSections - 1) {
-            lines.push(isImageFile(playlistFiles[i]) ? 'Loop' : `Succ=${i+1}`);
+            lines.push(slideshowOn ? `Succ=${i+1}` : (isImageFile(playlistFiles[i]) ? 'Loop' : `Succ=${i+1}`));
           } else {
-            lines.push(isImageFile(playlistFiles[i]) ? 'Loop' : 'Succ=0');
+            lines.push('Succ=0');
           }
         }
 
-      } else if (reedOn && !buttonsOn && !ledOn) {
+      } else if (reedOn && !buttonsOn) {
         lines.push('sw_active=0');
         lines.push(`stop-content=${totalSections-1}`);
         for (let i = 0; i < totalSections; i++) {
           lines.push(`[Content${i}]`);
-          lines.push(`File=${playlistFiles[i].name}`);
-          if (i === totalSections - 1 && reedOn) {
+          pushFile(playlistFiles[i]);
+          if (i === totalSections - 1) {
             lines.push('Jump10=10');
+            lines.push(`Jump${totalSections - 1}=0`);
           }
+          if (ledOn && i < totalSections - 1) lines.push(`switch_all=${swCmd}`);
           if (i < totalSections - 1) {
             lines.push(isImageFile(playlistFiles[i]) ? 'Loop' : `Succ=${i+1}`);
           } else {
@@ -762,10 +749,11 @@
         if (reedOn) lines.push(`stop-content=${totalSections-1}`);
         for (let i = 0; i < totalSections; i++) {
           lines.push(`[Content${i}]`);
-          lines.push(`File=${playlistFiles[i].name}`);
+          pushFile(playlistFiles[i]);
 
           if (i === totalSections - 1 && reedOn && (!buttonsOn || (buttonsOn && bothReedAndButtons))) {
             lines.push('Jump10=10');
+            lines.push(`Jump${totalSections - 1}=0`);
           }
 
           if (buttonsOn) {
@@ -776,12 +764,8 @@
             }
           }
 
-          if (ledOn && i !== totalSections - 1) {
-            if ((buttonsOn && i === 0) || (reedOn && i === totalSections-1)) {
-              lines.push('switch_all=ON');
-            } else if (i > 0 && i < totalSections-1) {
-              lines.push(`Switch${i}=BLINK`);
-            }
+          if (ledOn && i !== totalSections - 1 && i > 0) {
+            lines.push(`Switch${i}=${swCmd}`);
           }
 
           // Tail lines:
@@ -809,26 +793,93 @@
       playlistPreview.style.display = 'block';
     });
 
+    const reportBox = document.getElementById('report');
+    const notifBox = document.getElementById('notification');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressBar = document.getElementById('progressBar');
+
+    function notify(msg, type = 'info', duration = 5000) {
+      notifBox.textContent = msg;
+      notifBox.className = `notification active ${type}`;
+      if (duration > 0) setTimeout(() => notifBox.classList.remove('active'), duration);
+    }
+
+    function showReport() {
+      const parts = [
+        'Files: ' + filesData.length,
+        'Reed: ' + (reedToggle.checked ? 'ON' : 'OFF'),
+        'Buttons: ' + (buttonsToggle.checked ? 'ON' : 'OFF'),
+        ledToggle.checked ? 'GP-OUT: ' + document.getElementById('ledMode').value.toUpperCase() : null,
+        pauseToggle.checked ? 'Pause: sw.4' : null,
+        volumeInput.value !== '' ? 'Volume: ' + volumeInput.value : null,
+      ];
+      if (allImages()) parts.push(`Slideshow: ${document.getElementById('slidetime').value}s · Transition ${document.getElementById('transition').value}`);
+      reportBox.textContent = parts.filter(Boolean).join(' | ');
+      reportBox.classList.add('active');
+    }
+
     exportBtn.addEventListener('click', async () => {
       hideWarning();
+      reportBox.classList.remove('active');
+      notifBox.classList.remove('active');
+
       let exportFiles = [];
-      if (buttonsToggle.checked) {
-        exportFiles.push(buttonsMedia || blackImageFile);
-      }
+      if (buttonsToggle.checked) exportFiles.push(buttonsMedia || blackImageFile);
       exportFiles = exportFiles.concat(filesData);
-      if (reedToggle.checked) {
-        exportFiles.push(menuMedia || blackImageFile);
-      }
+      if (reedToggle.checked) exportFiles.push(menuMedia || blackImageFile);
       if (exportFiles.length === 0) return;
-      const zip = new JSZip();
-      exportFiles.forEach(file => { zip.file(file.name, file); });
-      const playlistContent = generatePlaylist();
-      zip.file('playlist.txt', playlistContent);
-      const blob = await zip.generateAsync({ type: 'blob' });
-      saveAs(blob, 'MP01_Playlist.zip');
+
+      showReport();
+      progressContainer.classList.add('active');
+      progressBar.style.width = '0%';
+      exportBtn.disabled = true;
+      previewBtn.disabled = true;
+
+      try {
+        const zip = new JSZip();
+        const total = exportFiles.length + 1;
+        let done = 0;
+
+        const updateProgress = async () => {
+          done++;
+          progressBar.style.width = (done / total * 80) + '%';
+          await new Promise(r => setTimeout(r, 15));
+        };
+
+        for (const file of exportFiles) {
+          zip.file(file.name, file);
+          await updateProgress();
+        }
+
+        zip.file('playlist.txt', generatePlaylist());
+        progressBar.style.width = '85%';
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        progressBar.style.width = '100%';
+        saveAs(blob, 'molitor_mp01_package.zip');
+
+        setTimeout(() => {
+          progressContainer.classList.remove('active');
+          const sizeMB = (blob.size / 1024 / 1024).toFixed(1);
+          notify(`Package created successfully! (${sizeMB} MB)`, 'success', 4000);
+          exportBtn.disabled = false;
+          previewBtn.disabled = false;
+        }, 800);
+
+      } catch (err) {
+        progressContainer.classList.remove('active');
+        notify(`Error creating ZIP: ${err.message}`, 'error', 5000);
+        exportBtn.disabled = false;
+        previewBtn.disabled = false;
+      }
     });
 
     refreshBtn.addEventListener('click', () => { window.location.reload(); });
+
+    sortBtn.addEventListener('click', () => {
+      filesData.sort((a, b) => a.name.localeCompare(b.name));
+      renderFileList();
+    });
 
     buttonsChooser.style.display = 'none';
     menuChooser.style.display = 'none';
