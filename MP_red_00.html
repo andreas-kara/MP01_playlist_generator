@@ -68,7 +68,10 @@
     }
     .sort-media:hover { opacity: 1; }
     .settings-list { width:100%; margin:16px 0 0; }
-    .section-caption { font-size:10px; letter-spacing:.08em; text-transform:uppercase; opacity:.5; padding:10px 0 2px; display:none; }
+    .section-caption { font-size:10px; letter-spacing:.08em; text-transform:uppercase; opacity:.55; padding:10px 0 2px; display:none; cursor:pointer; user-select:none; }
+    .section-caption:hover { opacity:.85; }
+    .section-caption::before { content:'▾ '; font-size:9px; }
+    .section-caption.collapsed::before { content:'› '; }
     .setting-row { display:flex; align-items:center; min-height:44px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.1); }
     .setting-row:last-child, .setting-row.no-border { border-bottom:none; }
     .setting-label { font-size:13px; opacity:.85; flex:1; }
@@ -614,6 +617,18 @@
       document.getElementById('mediaCaption').style.display = show ? 'block' : 'none';
     }
 
+    document.getElementById('mediaCaption').addEventListener('click', () => {
+      const collapsed = document.getElementById('mediaCaption').classList.toggle('collapsed');
+      document.getElementById('pauseRow').style.display = collapsed ? 'none' : 'flex';
+      document.getElementById('volumeRow').style.display = collapsed ? 'none' : 'flex';
+    });
+
+    document.getElementById('imagesCaption').addEventListener('click', () => {
+      const collapsed = document.getElementById('imagesCaption').classList.toggle('collapsed');
+      document.getElementById('slidetimeRow').style.display = collapsed ? 'none' : 'flex';
+      document.getElementById('transitionRow').style.display = collapsed ? 'none' : 'flex';
+    });
+
     pauseToggle.addEventListener('change', function() {
       pauseSwitch.style.display = this.checked ? 'inline-block' : 'none';
     });
@@ -757,7 +772,6 @@
           lines.push(`[Content${i}]`);
           pushFile(playlistFiles[i]);
           if (i === totalSections - 1) {
-            lines.push('Jump10=10');
             lines.push(`Jump${totalSections - 1}=0`);
           }
           if (ledOn && i < totalSections - 1) lines.push(`switch_all=${swCmd}`);
@@ -776,7 +790,6 @@
           pushFile(playlistFiles[i]);
 
           if (i === totalSections - 1 && reedOn && (!buttonsOn || (buttonsOn && bothReedAndButtons))) {
-            lines.push('Jump10=10');
             lines.push(`Jump${totalSections - 1}=0`);
           }
 
